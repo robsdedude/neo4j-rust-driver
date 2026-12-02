@@ -76,7 +76,7 @@ impl ResetParameters {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub(crate) struct RunParameters<'a, KP: Borrow<str> + Debug, KM: Borrow<str> + Debug> {
     pub(super) query: &'a str,
     pub(super) parameters: Option<&'a HashMap<KP, ValueSend>>,
@@ -115,6 +115,14 @@ impl<'a, KP: Borrow<str> + Debug, KM: Borrow<str> + Debug> RunParameters<'a, KP,
         }
     }
 }
+
+impl<'a, KP: Borrow<str> + Debug, KM: Borrow<str> + Debug> Clone for RunParameters<'a, KP, KM> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+
+impl<'a, KP: Borrow<str> + Debug, KM: Borrow<str> + Debug> Copy for RunParameters<'a, KP, KM> {}
 
 impl<'a, KP: Borrow<str> + Debug> RunParameters<'a, KP, String> {
     pub(crate) fn new_transaction_run(
@@ -159,7 +167,7 @@ impl PullParameters {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub(crate) struct BeginParameters<'a, K: Borrow<str> + Debug> {
     pub(super) bookmarks: Option<&'a Bookmarks>,
     pub(super) tx_timeout: Option<i64>,
@@ -188,6 +196,22 @@ impl<'a, K: Borrow<str> + Debug> BeginParameters<'a, K> {
             db,
             imp_user,
             notification_filter,
+        }
+    }
+
+    #[expect(
+        dead_code,
+        reason = "all param structs should allow some form of cloning"
+    )]
+    pub fn clone(&self) -> Self {
+        Self {
+            bookmarks: self.bookmarks,
+            tx_timeout: self.tx_timeout,
+            tx_metadata: self.tx_metadata,
+            mode: self.mode,
+            db: self.db.as_ref().map(Arc::clone),
+            imp_user: self.imp_user,
+            notification_filter: self.notification_filter,
         }
     }
 }
