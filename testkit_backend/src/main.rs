@@ -20,7 +20,7 @@ mod testkit_backend;
 use testkit_backend::start_server;
 
 fn main() {
-    rustls::crypto::ring::default_provider()
+    rustls::crypto::aws_lc_rs::default_provider()
         .install_default()
         .expect("failed to initialize aws_lc_rs");
     logging::init();
