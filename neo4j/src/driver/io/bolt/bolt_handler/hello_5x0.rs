@@ -167,7 +167,7 @@ impl HelloHandler5x0 {
                     *bolt_server_agent.borrow_mut() = Arc::new(value);
                 }
                 _ => {
-                    warn!("Server sent unexpected server_agent type {:?}", &value);
+                    warn!("Server sent unexpected server_agent type {:?}", value);
                     meta.insert(key, value);
                 }
             }
