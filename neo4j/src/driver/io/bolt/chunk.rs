@@ -160,10 +160,10 @@ impl<R: Read> Read for Dechunker<R> {
                 if self.chunk_size > 0 {
                     log_raw.push_str(&format!(
                         "S: <RAW> [{}",
-                        truncate_string(&format!("{:02X?}", &size_buf), 1, 1)
+                        truncate_string(&format!("{:02X?}", size_buf), 1, 1)
                     ));
                 } else {
-                    trace!("S: <RAW> {:02X?}", &size_buf);
+                    trace!("S: <RAW> {:02X?}", size_buf);
                 }
             }
         }

@@ -10,7 +10,6 @@ keywords = ["neo4j", "driver", "network", "bolt", "client"]
 categories = ["database"]
 authors = { workspace = true }
 repository = "https://github.com/robsdedude/neo4j-rust-driver/"
-homepage = "https://github.com/robsdedude/neo4j-rust-driver/"
 documentation = "https://docs.rs/neo4j"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

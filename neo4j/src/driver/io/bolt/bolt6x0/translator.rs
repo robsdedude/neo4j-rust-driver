@@ -110,10 +110,7 @@ impl BoltStructTranslator for Bolt6x0StructTranslator {
                                 size_of::<f64>()
                             ));
                         }
-                        let data = data
-                            .chunks_exact(size_of::<f64>())
-                            .map(|f| f64::from_be_bytes(f.try_into().unwrap()))
-                            .collect();
+                        let data = f64::vec_from_bytes(&data);
                         vector::Vector::F64(data)
                     }
                     VEC_TYPE_MARKER_F32 => {
@@ -123,10 +120,7 @@ impl BoltStructTranslator for Bolt6x0StructTranslator {
                                 size_of::<f32>()
                             ));
                         }
-                        let data = data
-                            .chunks_exact(size_of::<f32>())
-                            .map(|f| f32::from_be_bytes(f.try_into().unwrap()))
-                            .collect();
+                        let data = f32::vec_from_bytes(&data);
                         vector::Vector::F32(data)
                     }
                     VEC_TYPE_MARKER_I64 => {
@@ -136,10 +130,7 @@ impl BoltStructTranslator for Bolt6x0StructTranslator {
                                 size_of::<i64>()
                             ));
                         }
-                        let data = data
-                            .chunks_exact(size_of::<i64>())
-                            .map(|f| i64::from_be_bytes(f.try_into().unwrap()))
-                            .collect();
+                        let data = i64::vec_from_bytes(&data);
                         vector::Vector::I64(data)
                     }
                     VEC_TYPE_MARKER_I32 => {
@@ -149,10 +140,7 @@ impl BoltStructTranslator for Bolt6x0StructTranslator {
                                 size_of::<i32>()
                             ));
                         }
-                        let data = data
-                            .chunks_exact(size_of::<i32>())
-                            .map(|f| i32::from_be_bytes(f.try_into().unwrap()))
-                            .collect();
+                        let data = i32::vec_from_bytes(&data);
                         vector::Vector::I32(data)
                     }
                     VEC_TYPE_MARKER_I16 => {
@@ -162,17 +150,11 @@ impl BoltStructTranslator for Bolt6x0StructTranslator {
                                 size_of::<i16>()
                             ));
                         }
-                        let data = data
-                            .chunks_exact(size_of::<i16>())
-                            .map(|f| i16::from_be_bytes(f.try_into().unwrap()))
-                            .collect();
+                        let data = i16::vec_from_bytes(&data);
                         vector::Vector::I16(data)
                     }
                     VEC_TYPE_MARKER_I8 => {
-                        let data = data
-                            .chunks(1)
-                            .map(|f| i8::from_be_bytes(f.try_into().unwrap()))
-                            .collect();
+                        let data = i8::vec_from_bytes(&data);
                         vector::Vector::I8(data)
                     }
                     _ => {
@@ -224,3 +206,25 @@ impl BoltStructTranslator for Bolt6x0StructTranslator {
         }
     }
 }
+
+trait FromBytes: Sized {
+    fn vec_from_bytes(data: &[u8]) -> Vec<Self>;
+}
+
+macro_rules! impl_from_bytes {
+    ($($t:ty),*) => {
+        $(
+            impl FromBytes for $t {
+                fn vec_from_bytes(data: &[u8]) -> Vec<Self> {
+                    data.as_chunks::<{ size_of::<$t>() }>()
+                        .0
+                        .iter()
+                        .map(|f| <$t>::from_be_bytes(*f))
+                        .collect()
+                }
+            }
+        )*
+    };
+}
+
+impl_from_bytes!(f64, f32, i64, i32, i16, i8);

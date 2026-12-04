@@ -26,7 +26,7 @@ fn get_rustc_version() -> String {
     if rust_version.status.code().unwrap_or(1) != 0 {
         panic!(
             "`{} --version` {}\n\n--- stdout\n{}\n--- stderr{}",
-            &rustc,
+            rustc,
             match rust_version.status.code() {
                 Some(code) => format!("exited with status code {code}"),
                 None => String::from("was killed killed by signal"),

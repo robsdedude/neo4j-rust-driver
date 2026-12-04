@@ -429,10 +429,7 @@ impl TryFrom<CypherValue> for ValueSend {
                                 ),
                             });
                         }
-                        let data = data
-                            .chunks_exact(size_of::<f64>())
-                            .map(|f| f64::from_be_bytes(f.try_into().unwrap()))
-                            .collect();
+                        let data = f64::vec_from_bytes(&data);
                         vector::Vector::F64(data).into()
                     }
                     "f32" => {
@@ -446,10 +443,7 @@ impl TryFrom<CypherValue> for ValueSend {
                                 ),
                             });
                         }
-                        let data = data
-                            .chunks_exact(size_of::<f32>())
-                            .map(|f| f32::from_be_bytes(f.try_into().unwrap()))
-                            .collect();
+                        let data = f32::vec_from_bytes(&data);
                         vector::Vector::F32(data).into()
                     }
                     "i64" => {
@@ -463,10 +457,7 @@ impl TryFrom<CypherValue> for ValueSend {
                                 ),
                             });
                         }
-                        let data = data
-                            .chunks_exact(size_of::<i64>())
-                            .map(|f| i64::from_be_bytes(f.try_into().unwrap()))
-                            .collect();
+                        let data = i64::vec_from_bytes(&data);
                         vector::Vector::I64(data).into()
                     }
                     "i32" => {
@@ -480,10 +471,7 @@ impl TryFrom<CypherValue> for ValueSend {
                                 ),
                             });
                         }
-                        let data = data
-                            .chunks_exact(size_of::<i32>())
-                            .map(|f| i32::from_be_bytes(f.try_into().unwrap()))
-                            .collect();
+                        let data = i32::vec_from_bytes(&data);
                         vector::Vector::I32(data).into()
                     }
                     "i16" => {
@@ -497,17 +485,11 @@ impl TryFrom<CypherValue> for ValueSend {
                                 ),
                             });
                         }
-                        let data = data
-                            .chunks_exact(size_of::<i16>())
-                            .map(|f| i16::from_be_bytes(f.try_into().unwrap()))
-                            .collect();
+                        let data = i16::vec_from_bytes(&data);
                         vector::Vector::I16(data).into()
                     }
                     "i8" => {
-                        let data = data
-                            .chunks(1)
-                            .map(|f| i8::from_be_bytes(f.try_into().unwrap()))
-                            .collect();
+                        let data = i8::vec_from_bytes(&data);
                         vector::Vector::I8(data).into()
                     }
                     _ => {
@@ -525,6 +507,28 @@ impl TryFrom<CypherValue> for ValueSend {
         })
     }
 }
+
+trait FromBytes: Sized {
+    fn vec_from_bytes(data: &[u8]) -> Vec<Self>;
+}
+
+macro_rules! impl_from_bytes {
+    ($($t:ty),*) => {
+        $(
+            impl FromBytes for $t {
+                fn vec_from_bytes(data: &[u8]) -> Vec<Self> {
+                    data.as_chunks::<{ size_of::<$t>() }>()
+                        .0
+                        .iter()
+                        .map(|f| <$t>::from_be_bytes(*f))
+                        .collect()
+                }
+            }
+        )*
+    };
+}
+
+impl_from_bytes!(f64, f32, i64, i32, i16, i8);
 
 fn cypher_date_time_to_value_send(
     date_time: CypherDateTime,

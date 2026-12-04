@@ -448,7 +448,7 @@ impl DriverHolderRunner {
                             TransactionRunResult {
                                 result: Err(TestKitError::backend_err(format!(
                                     "Transaction id {} not found in driver",
-                                    &args.transaction_id
+                                    args.transaction_id
                                 ))),
                             }
                             .into(),
@@ -468,7 +468,7 @@ impl DriverHolderRunner {
                             CommitTransactionResult {
                                 result: Err(TestKitError::backend_err(format!(
                                     "Transaction id {} not found in driver",
-                                    &args.transaction_id
+                                    args.transaction_id
                                 ))),
                             }
                             .into(),
@@ -485,7 +485,7 @@ impl DriverHolderRunner {
                             RollbackTransactionResult {
                                 result: Err(TestKitError::backend_err(format!(
                                     "Transaction id {} not found in driver",
-                                    &args.transaction_id
+                                    args.transaction_id
                                 ))),
                             }
                             .into(),
@@ -502,7 +502,7 @@ impl DriverHolderRunner {
                             CloseTransactionResult {
                                 result: Err(TestKitError::backend_err(format!(
                                     "Transaction id {} not found in driver",
-                                    &args.transaction_id
+                                    args.transaction_id
                                 ))),
                             }
                             .into(),
@@ -519,7 +519,7 @@ impl DriverHolderRunner {
                             ResultNextResult {
                                 result: Err(TestKitError::backend_err(format!(
                                     "Result id {} not found in driver",
-                                    &args.result_id
+                                    args.result_id
                                 ))),
                             }
                             .into(),
@@ -535,7 +535,7 @@ impl DriverHolderRunner {
                             ResultSingleResult {
                                 result: Err(TestKitError::backend_err(format!(
                                     "Result id {} not found in driver",
-                                    &args.result_id
+                                    args.result_id
                                 ))),
                             }
                             .into(),
@@ -551,7 +551,7 @@ impl DriverHolderRunner {
                             ResultConsumeResult {
                                 result: Err(TestKitError::backend_err(format!(
                                     "Result id {} not found in driver",
-                                    &args.result_id
+                                    args.result_id
                                 ))),
                             }
                             .into(),
